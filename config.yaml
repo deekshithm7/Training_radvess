@@ -1,0 +1,39 @@
+# ============================================================
+#  config.yaml — RAVDESS Speech Emotion Recognition
+#  Pipeline: Audio-only, WavLM-Base+, 8 emotion classes
+# ============================================================
+
+data:
+  raw_dir:       "data/raw"           # Actor_01/ … Actor_24/ live here
+  processed_dir: "data/processed"
+  splits_dir:    "data/splits"
+  test_actors:   [23, 24]             # LOSO: held-out actors for test
+  val_ratio:     0.1                  # fraction of train actors for val
+  emotions:      ["neutral", "calm", "happy", "sad",
+                  "angry", "fearful", "disgust", "surprised"]
+
+model:
+  audio_only:       true       # RAVDESS: audio-only pipeline
+  d_model:          256
+  num_heads:        8          # must divide d_model evenly
+  dropout:          0.1
+  num_classes:      8          # 8 RAVDESS emotions
+
+  # Input dims — must match extracted .npy files
+  audio_input_dim:  768        # WavLM-Base+ hidden size
+  # text_input_dim and visual_input_dim unused in audio_only mode
+  text_input_dim:   0
+  visual_input_dim: 0
+
+training:
+  batch_size:         16
+  epochs:             40
+  lr:                 0.0001
+  weight_decay:       0.00001
+  patience:           7
+  label_smoothing:    0.1
+  grad_accum_steps:   2
+
+paths:
+  checkpoints: "checkpoints/"
+  logs:        "logs/"
